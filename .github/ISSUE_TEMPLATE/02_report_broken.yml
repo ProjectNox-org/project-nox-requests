@@ -1,5 +1,5 @@
 name: "🐛 Extensão com problema"
-description: "Reportar falhas em uma extensão existente (capítulos, catálogo, leitor, vídeos, etc.)."
+description: "Reportar falhas em uma extensão existente (capítulos, catálogo, leitor, vídeos, texto, etc.)."
 labels: ["Problema na extensão"]
 body:
   - type: dropdown
@@ -9,6 +9,7 @@ body:
       options:
         - "Mangá"
         - "Anime"
+        - "Novel"
     validations:
       required: true
 
@@ -32,7 +33,7 @@ body:
     id: app_name
     attributes:
       label: "Aplicativo utilizado"
-      placeholder: "Ex.: Mihon, Aniyomi, Komikku, Suwayomi..."
+      placeholder: "Ex.: Mihon, Aniyomi, LNReader, Komikku, Suwayomi..."
     validations:
       required: true
 

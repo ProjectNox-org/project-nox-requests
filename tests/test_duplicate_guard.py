@@ -37,7 +37,7 @@ from scripts.duplicate_guard.github_client import (  # noqa: E402
 from scripts.duplicate_guard.matcher import DuplicateMatcher  # noqa: E402
 from scripts.duplicate_guard.models import GuardConfig, RawIssue  # noqa: E402
 from scripts.duplicate_guard.normalize import normalize_url, sanitize_for_markdown  # noqa: E402
-from scripts.duplicate_guard.parser import parse_issue  # noqa: E402
+from scripts.duplicate_guard.parser import build_extension_catalog, parse_issue  # noqa: E402
 
 FIXTURES_PATH = REPO_ROOT / "tests" / "fixtures" / "real_issues_snapshot.json"
 
@@ -236,6 +236,8 @@ class InMemoryGitHubApi:
             return [dict(item) for item in self.catalog_payload.get("manga", [])]
         if repo_slug == "ProjectNox-org/anime-extensoes":
             return [dict(item) for item in self.catalog_payload.get("anime", [])]
+        if repo_slug == "ProjectNox-org/novel-extensoes":
+            return [dict(item) for item in self.catalog_payload.get("novel", [])]
         raise ValueError(f"Unsupported catalog repository: {repo_slug}")
 
     def list_catalog_extensions(self, *, strict: bool = False) -> dict[str, list[dict[str, Any]]]:
@@ -244,11 +246,15 @@ class InMemoryGitHubApi:
             exc = self.fail_on["list_catalog_extensions"]
             if isinstance(exc, RateLimitError) or strict:
                 raise exc
-            return {"manga": [], "anime": []}
-        result: dict[str, list[dict[str, Any]]] = {"manga": [], "anime": []}
-        for key, slug in (("manga", "ProjectNox-org/manga-extensoes"), ("anime", "ProjectNox-org/anime-extensoes")):
+            return {"manga": [], "anime": [], "novel": []}
+        result: dict[str, list[dict[str, Any]]] = {"manga": [], "anime": [], "novel": []}
+        for key, slug, path in (
+            ("manga", "ProjectNox-org/manga-extensoes", "index.min.json"),
+            ("anime", "ProjectNox-org/anime-extensoes", "index.min.json"),
+            ("novel", "ProjectNox-org/novel-extensoes", ".dist/plugins.min.json"),
+        ):
             try:
-                result[key] = self.fetch_catalog_json(slug, "index.min.json")
+                result[key] = self.fetch_catalog_json(slug, path)
             except RateLimitError:
                 raise
             except (GitHubApiError, PermissionDeniedError, ValueError):
@@ -1727,3 +1733,85 @@ def test_37_duplicate_labels_lifecycle_and_workflow_conflict_protection(tmp_path
     _ = capsys.readouterr()
     assert prod_cache.exists()
     assert "940" in json.loads(prod_cache.read_text(encoding="utf-8"))["evaluated"]
+
+
+def test_novel_support_detection_isolation_and_catalog_fulfillment():
+    cfg = GuardConfig()
+    n_orig = make_raw(
+        950,
+        "[Nova extensão]: NovelPortal",
+        "### Tipo de extensão\nNovel\n### Nome da fonte\nNovelPortal\n### URL do site\nhttps://novelportal.net/\n### Idioma\nPortuguês (Brasil)\n### Precisa de login?\nNão\n### Precisa de VIP/Premium?\nNão\n### Conteúdo +18?\nNão\n",
+        labels=["Nova extensão", "Novel", "Em análise"],
+        created_at="2026-11-20T10:00:00Z",
+    )
+    n_dup = make_raw(
+        951,
+        "[Nova extensão]: NovelPortal",
+        "### Tipo de extensão\nNovel\n### Nome da fonte\nNovelPortal\n### URL do site\nhttps://novelportal.net/novel\n### Idioma\nPortuguês (Brasil)\n### Precisa de login?\nNão\n### Precisa de VIP/Premium?\nNão\n### Conteúdo +18?\nNão\n",
+        labels=["Nova extensão", "Novel", "Em análise"],
+        created_at="2026-11-21T10:00:00Z",
+    )
+    m_same = make_raw(
+        952,
+        "[Nova extensão]: NovelPortal",
+        "### Tipo de extensão\nMangá\n### Nome da fonte\nNovelPortal\n### URL do site\nhttps://novelportal.net/\n### Idioma\nPortuguês (Brasil)\n",
+        labels=["Nova extensão", "Mangá", "Em análise"],
+        created_at="2026-11-21T11:00:00Z",
+    )
+    a_same = make_raw(
+        953,
+        "[Nova extensão]: NovelPortal",
+        "### Tipo de extensão\nAnime\n### Nome da fonte\nNovelPortal\n### URL do site\nhttps://novelportal.net/\n### Idioma\nPortuguês (Brasil)\n",
+        labels=["Nova extensão", "Anime", "Em análise"],
+        created_at="2026-11-21T12:00:00Z",
+    )
+
+    parsed = parse_corpus([n_orig, n_dup, m_same, a_same])
+    assert [p.ext_type for p in parsed] == ["Novel", "Novel", "Mangá", "Anime"]
+
+    dec_dup = DuplicateMatcher(parsed, cfg).evaluate(parsed[1])
+    assert dec_dup.classification == "confirmed_duplicate"
+    assert dec_dup.canonical_issue == 950
+    assert dec_dup.should_auto_close is True
+
+    # Novel, Mangá and Anime never auto-merge with each other even on same domain/name
+    dec_manga = DuplicateMatcher(parsed, cfg).evaluate(parsed[2])
+    dec_anime = DuplicateMatcher(parsed, cfg).evaluate(parsed[3])
+    assert dec_manga.classification == "no_match"
+    assert dec_anime.classification == "no_match"
+
+    # LNReader plugins.min.json catalog format verification for Novel
+    catalog_payload = {
+        "manga": [],
+        "anime": [],
+        "novel": [
+            {
+                "id": "betternovels",
+                "name": "Better Novels",
+                "site": "https://betternovels.net/",
+                "lang": "Português",
+                "version": "1.1.13",
+                "url": "https://raw.githubusercontent.com/ProjectNox-org/novel-extensoes/repo/.js/src/plugins/portuguese/BetterNovels[lightnovelwp].js",
+            }
+        ],
+    }
+    novel_catalog = build_extension_catalog(catalog_payload)
+    novel_req = make_raw(
+        954,
+        "[Nova extensão]: Better Novels",
+        "### Tipo de extensão\nNovel\n### Nome da fonte\nBetter Novels\n### URL do site\nhttps://betternovels.net/\n### Idioma\nPortuguês (Brasil)\n",
+        labels=["Nova extensão", "Novel", "Em análise"],
+        created_at="2026-11-22T10:00:00Z",
+    )
+    parsed_req = parse_corpus([novel_req])[0]
+    dec_cat = DuplicateMatcher([parsed_req], cfg, catalog=novel_catalog).evaluate(parsed_req)
+    assert dec_cat.classification == "confirmed_duplicate"
+    assert dec_cat.match_kind == "already_fulfilled_creation"
+    assert dec_cat.should_auto_close is True
+
+    api_cat = InMemoryGitHubApi([novel_req], catalog_payload=catalog_payload)
+    res_cat = GuardActionExecutor(api_cat, cfg, {954: novel_req}).apply(dec_cat)
+    assert res_cat.action_taken == "auto_closed"
+    assert res_cat.closed is True
+    assert "novel-extensoes" in api_cat.comments[954][0]["body"]
+    assert {"Nova extensão", "Novel", "Concluído"} == {l["name"] for l in api_cat.issues[954]["labels"]}

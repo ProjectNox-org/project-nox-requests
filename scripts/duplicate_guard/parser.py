@@ -233,20 +233,27 @@ def _detect_category(raw: RawIssue, sections: dict[str, str]) -> str:
     return CATEGORY_UNKNOWN
 
 
+_TYPE_FIELD_MAP = (
+    ("manga", "Mangá"),
+    ("anime", "Anime"),
+    ("novel", "Novel"),
+)
+
+
 def _detect_ext_type(raw: RawIssue, sections: dict[str, str]) -> str | None:
     field_type = strip_accents(sections.get("type", "")).lower()
-    if "manga" in field_type:
-        return "Mangá"
-    if "anime" in field_type:
-        return "Anime"
+    for token, canonical in _TYPE_FIELD_MAP:
+        if token in field_type:
+            return canonical
 
     label_set = {strip_accents(l).lower() for l in raw.labels}
-    has_manga = "manga" in label_set or "type:manga" in label_set
-    has_anime = "anime" in label_set or "type:anime" in label_set
-    if has_manga and not has_anime:
-        return "Mangá"
-    if has_anime and not has_manga:
-        return "Anime"
+    matched_types = [
+        canonical
+        for token, canonical in _TYPE_FIELD_MAP
+        if token in label_set or f"type:{token}" in label_set
+    ]
+    if len(matched_types) == 1:
+        return matched_types[0]
     return None
 
 
@@ -679,6 +686,15 @@ def parse_catalog_entries(raw_entries: list[dict], ext_type: str, catalog_repo: 
             continue
         entry_langs = normalize_language_code(str(entry.get("lang") or ""), allow_short_iso=True)
         raw_sources = [s for s in (entry.get("sources") or ()) if isinstance(s, dict)]
+        if not raw_sources and entry.get("site"):
+            raw_sources = [
+                {
+                    "id": entry.get("id") or "",
+                    "name": raw_name,
+                    "lang": entry.get("lang") or "",
+                    "baseUrl": entry.get("site") or "",
+                }
+            ]
 
         domains: set[str] = set()
         base_urls: list[str] = []
@@ -753,7 +769,7 @@ def parse_catalog_entries(raw_entries: list[dict], ext_type: str, catalog_repo: 
                 ext_type=ext_type,
                 name=clean_name,
                 compact_name=compact_name(clean_name) or name_without_tld(clean_name),
-                pkg=str(entry.get("pkg") or "").strip(),
+                pkg=str(entry.get("pkg") or entry.get("id") or "").strip(),
                 apk=str(entry.get("apk") or "").strip(),
                 version=version_str,
                 version_tuple=parse_version(version_str),
@@ -770,14 +786,17 @@ def parse_catalog_entries(raw_entries: list[dict], ext_type: str, catalog_repo: 
 
 
 def build_extension_catalog(catalog_payloads: dict[str, list[dict]] | None) -> ExtensionCatalog:
-    """Build an ExtensionCatalog from {'manga': [...], 'anime': [...]} raw payloads."""
+    """Build an ExtensionCatalog from {'manga': [...], 'anime': [...], 'novel': [...]} raw payloads."""
     if not isinstance(catalog_payloads, dict):
         return ExtensionCatalog()
     extensions: list[CatalogExtension] = []
     manga_rows = catalog_payloads.get("manga") or catalog_payloads.get("Mangá") or []
     anime_rows = catalog_payloads.get("anime") or catalog_payloads.get("Anime") or []
+    novel_rows = catalog_payloads.get("novel") or catalog_payloads.get("Novel") or []
     if isinstance(manga_rows, list):
         extensions.extend(parse_catalog_entries(manga_rows, "Mangá", "ProjectNox-org/manga-extensoes"))
     if isinstance(anime_rows, list):
         extensions.extend(parse_catalog_entries(anime_rows, "Anime", "ProjectNox-org/anime-extensoes"))
+    if isinstance(novel_rows, list):
+        extensions.extend(parse_catalog_entries(novel_rows, "Novel", "ProjectNox-org/novel-extensoes"))
     return ExtensionCatalog(extensions)

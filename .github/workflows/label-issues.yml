@@ -127,18 +127,18 @@ jobs:
             const labelsToAdd = new Set();
             const labelsToRemove = new Set();
 
-            // A) Tipo Obrigatório: Mangá ou Anime (mutuamente exclusivos)
-            const typeMatch = body.match(/^###\s*Tipo(?: de extensão)?(?:[^\r\n]*)?\r?\n+\s*(Mangá|Anime)\s*$/im);
+            // A) Tipo Obrigatório: Mangá, Anime ou Novel (mutuamente exclusivos)
+            const typeMatch = body.match(/^###\s*Tipo(?: de extensão)?(?:[^\r\n]*)?\r?\n+\s*(Mangá|Manga|Anime|Novel)\s*$/im);
             if (typeMatch) {
-              const selectedType = typeMatch[1].toLowerCase().includes('mang') ? 'Mangá' : 'Anime';
-              const oppositeType = selectedType === 'Mangá' ? 'Anime' : 'Mangá';
-              const legacyOpposites = selectedType === 'Mangá' ? ['Anime', 'type:anime'] : ['Manga', 'Mangá', 'type:manga'];
+              const rawType = typeMatch[1].toLowerCase();
+              const selectedType = rawType.includes('mang') ? 'Mangá' : rawType.includes('novel') ? 'Novel' : 'Anime';
+              const allTypeLabels = ['Mangá', 'Manga', 'type:manga', 'Anime', 'type:anime', 'Novel', 'type:novel'];
 
               if (!currentLabels.includes(selectedType)) {
                 labelsToAdd.add(selectedType);
               }
 
-              for (const rem of [oppositeType, ...legacyOpposites]) {
+              for (const rem of allTypeLabels) {
                 if (rem !== selectedType && currentLabels.includes(rem)) {
                   labelsToRemove.add(rem);
                 }

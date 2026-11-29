@@ -1885,7 +1885,7 @@ class DuplicateMatcher:
                 return (
                     "possible_duplicate",
                     0.70,
-                    ("Mesmo domínio normalizado; tipo Mangá/Anime ausente em um dos tickets.",),
+                    ("Mesmo domínio normalizado; tipo Mangá/Anime/Novel ausente em um dos tickets.",),
                     (),
                     "ambiguous_same_source",
                 )

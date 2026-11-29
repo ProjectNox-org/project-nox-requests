@@ -368,8 +368,11 @@ class CatalogExtension:
         }
 
 
+EXT_TYPES: tuple[str, ...] = ("Mangá", "Anime", "Novel")
+
+
 class ExtensionCatalog:
-    """Indexed lookup over published extensions in manga-extensoes and anime-extensoes."""
+    """Indexed lookup over published extensions in manga-extensoes, anime-extensoes, and novel-extensoes."""
 
     def __init__(self, extensions: list[CatalogExtension] | tuple[CatalogExtension, ...] = ()) -> None:
         self.extensions: tuple[CatalogExtension, ...] = tuple(extensions)
@@ -391,7 +394,7 @@ class ExtensionCatalog:
         """Discover published catalog extensions by type + registrable domain + compatible name."""
         if not self.extensions or not target.url or not target.url.is_valid_domain:
             return ()
-        types_to_check = (target.ext_type,) if target.ext_type else ("Mangá", "Anime")
+        types_to_check = (target.ext_type,) if target.ext_type else EXT_TYPES
         matches: list[CatalogExtension] = []
         seen_pkgs: set[str] = set()
         for ext_type in types_to_check:
@@ -412,7 +415,7 @@ class ExtensionCatalog:
             return False, "catalog_empty", None, ()
         if target.category != CATEGORY_NEW_EXTENSION:
             return False, "live_catalog_invalid_category", None, ()
-        if target.ext_type not in ("Mangá", "Anime"):
+        if target.ext_type not in EXT_TYPES:
             return False, "live_catalog_missing_ext_type", None, ()
         if not (target.url and target.url.is_valid_domain and target.compact_name):
             return False, "live_catalog_incomplete_issue_identity", None, ()
@@ -487,7 +490,7 @@ class ExtensionCatalog:
         """Lookup catalog extensions by compact name and optional ext_type."""
         if not self.extensions or not compact_name:
             return ()
-        types_to_check = (ext_type,) if ext_type else ("Mangá", "Anime")
+        types_to_check = (ext_type,) if ext_type else EXT_TYPES
         found: list[CatalogExtension] = []
         seen_pkgs: set[str] = set()
         for et in types_to_check:

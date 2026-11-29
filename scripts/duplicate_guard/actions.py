@@ -336,8 +336,15 @@ class GuardActionExecutor:
         """Confirm live official catalog publication directly using unified source-level identity and language coverage."""
         if live_parsed.category != CATEGORY_NEW_EXTENSION:
             return False, "live_catalog_invalid_category", None
-        if live_parsed.ext_type not in ("Mangá", "Anime"):
+        catalog_targets = {
+            "Mangá": ("manga", "ProjectNox-org/manga-extensoes", "index.min.json"),
+            "Anime": ("anime", "ProjectNox-org/anime-extensoes", "index.min.json"),
+            "Novel": ("novel", "ProjectNox-org/novel-extensoes", ".dist/plugins.min.json"),
+        }
+        target_info = catalog_targets.get(live_parsed.ext_type or "")
+        if not target_info:
             return False, "live_catalog_missing_ext_type", None
+        key, target_repo, catalog_path = target_info
         if not (live_parsed.url and live_parsed.url.is_valid_domain and live_parsed.compact_name):
             return False, "live_catalog_incomplete_issue_identity", None
         if not live_parsed.target_languages or any(l.startswith("unknown:") for l in live_parsed.target_languages):
@@ -352,15 +359,10 @@ class GuardActionExecutor:
         ):
             return False, "live_catalog_non_pure_creation", None
 
-        target_repo = (
-            "ProjectNox-org/manga-extensoes"
-            if live_parsed.ext_type == "Mangá"
-            else "ProjectNox-org/anime-extensoes"
-        )
         raw_entries: list[dict] | None = None
         if hasattr(self.client, "fetch_catalog_json"):
             try:
-                raw_entries = self.client.fetch_catalog_json(target_repo, "index.min.json")  # type: ignore[attr-defined]
+                raw_entries = self.client.fetch_catalog_json(target_repo, catalog_path)  # type: ignore[attr-defined]
             except RateLimitError:
                 raise
             except (PermissionDeniedError, GitHubApiError, ValueError, TypeError) as exc:
@@ -381,7 +383,6 @@ class GuardActionExecutor:
                 raise
             except Exception as exc:
                 return False, f"live_catalog_fetch_failed:{exc}", None
-            key = "manga" if live_parsed.ext_type == "Mangá" else "anime"
             raw_entries = (payload or {}).get(key) if isinstance(payload, dict) else None
         else:
             return False, "live_catalog_client_unsupported", None

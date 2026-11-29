@@ -98,16 +98,16 @@ def simulate_workflow(issue_title, issue_body, current_labels, is_closed=False):
     desired_title = re.sub(r'\s*—\s*—\s*', ' — ', desired_title).strip()
 
     # --- Type Classification ---
-    type_match = re.search(r'###\s*Tipo(?: de extensão)?(?:[^\r\n]*)?\r?\n+\s*(Mangá|Anime)\s*$', body, flags=re.IGNORECASE | re.MULTILINE)
+    type_match = re.search(r'###\s*Tipo(?: de extensão)?(?:[^\r\n]*)?\r?\n+\s*(Mangá|Manga|Anime|Novel)\s*$', body, flags=re.IGNORECASE | re.MULTILINE)
     if type_match:
-        selected_type = "Mangá" if "mang" in type_match.group(1).lower() else "Anime"
-        opposite_type = "Anime" if selected_type == "Mangá" else "Mangá"
-        legacy_opposites = ["Anime", "type:anime"] if selected_type == "Mangá" else ["Manga", "Mangá", "type:manga"]
+        raw_type = type_match.group(1).lower()
+        selected_type = "Mangá" if "mang" in raw_type else ("Novel" if "novel" in raw_type else "Anime")
+        all_type_labels = ["Mangá", "Manga", "type:manga", "Anime", "type:anime", "Novel", "type:novel"]
 
         if selected_type not in labels:
             labels_to_add.add(selected_type)
 
-        for rem in [opposite_type] + legacy_opposites:
+        for rem in all_type_labels:
             if rem != selected_type and rem in labels:
                 labels_to_remove.add(rem)
 
@@ -453,7 +453,7 @@ WatchAnimeHentai
         self.assertNotIn("value", app_name.get("attributes", {}), "app_name must start empty")
         self.assertNotIn("options", app_name.get("attributes", {}))
         self.assertTrue(app_name["validations"]["required"])
-        self.assertEqual(app_name["attributes"]["placeholder"], "Ex.: Mihon, Aniyomi, Komikku, Suwayomi...")
+        self.assertEqual(app_name["attributes"]["placeholder"], "Ex.: Mihon, Aniyomi, LNReader, Komikku, Suwayomi...")
 
         # Verify affected_part is a dropdown (NOT 12 checkboxes)
         aff_part = next(item for item in t2["body"] if item["id"] == "affected_part")
@@ -494,6 +494,59 @@ WatchAnimeHentai
         ids_05 = [item["id"] for item in t5["body"]]
         self.assertEqual(ids_05, ["summary", "description", "related_extension", "extra"])
         self.assertNotIn("purpose", ids_05, "05 must consolidate purpose into description")
+
+    def test_novel_templates_and_type_classification(self):
+        for fname in (
+            "01_request_extension.yml",
+            "02_report_broken.yml",
+            "03_report_url_change.yml",
+            "04_report_dead_source.yml",
+        ):
+            with open(os.path.join(self.TEMPLATES_DIR, fname), "r", encoding="utf-8") as f:
+                tpl = yaml.safe_load(f)
+            type_field = next(item for item in tpl["body"] if item["id"] == "type")
+            self.assertEqual(type_field["attributes"]["options"], ["Mangá", "Anime", "Novel"], fname)
+
+        body_new = """### Tipo de extensão
+Novel
+### Nome da fonte
+CentralNovel
+### URL do site
+https://centralnovel.com
+### Idioma
+Português (Brasil)
+### Precisa de login?
+Não
+### Precisa de VIP/Premium?
+Não
+### Conteúdo +18?
+Não
+"""
+        res_new = simulate_workflow("CentralNovel", body_new, ["Nova extensão", "Mangá", "Anime"])
+        self.assertEqual(res_new["title"], "[Nova extensão]: CentralNovel")
+        self.assertIn("Novel", res_new["final_labels"])
+        self.assertNotIn("Mangá", res_new["final_labels"])
+        self.assertNotIn("Anime", res_new["final_labels"])
+        self.assertIn("Em análise", res_new["final_labels"])
+
+        body_bug = """### Tipo de extensão
+Novel
+### Nome da extensão
+CentralNovel
+### Versão da extensão
+1.0.2
+### Aplicativo utilizado
+LNReader
+### Parte afetada
+Capítulos
+### O que está acontecendo?
+Capítulos vazios
+### Como reproduzir?
+Abrir obra e abrir capítulo 1.
+"""
+        res_bug = simulate_workflow("Capítulos vazios", body_bug, ["Problema na extensão"])
+        self.assertEqual(res_bug["title"], "[Problema na extensão]: CentralNovel — Capítulos vazios")
+        self.assertIn("Novel", res_bug["final_labels"])
 
 
 if __name__ == "__main__":

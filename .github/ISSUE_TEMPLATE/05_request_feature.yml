@@ -23,7 +23,7 @@ body:
     id: related_extension
     attributes:
       label: "Extensão relacionada (opcional)"
-      placeholder: "Ex.: SukiMangas (deixe em branco se for geral do Project Nox)"
+      placeholder: "Ex.: SukiMangas, Central Novel (deixe em branco se for geral do Project Nox)"
     validations:
       required: false
 

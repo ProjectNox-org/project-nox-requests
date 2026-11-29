@@ -5,7 +5,7 @@
 <h1 align="center">Project Nox · Central de Pedidos</h1>
 
 <p align="center">
-  Canal oficial para solicitar novas extensões, relatar problemas e acompanhar melhorias de mangá e anime no <strong>Project Nox</strong>.
+  Canal oficial para solicitar novas extensões, relatar problemas e acompanhar melhorias de mangá, anime e novel no <strong>Project Nox</strong>.
 </p>
 
 > [!TIP]
@@ -13,15 +13,15 @@
 
 ## Sobre a Central
 
-Este repositório concentra os pedidos da comunidade para extensões de mangá (Mihon e aplicativos compatíveis) e anime (Aniyomi e aplicativos compatíveis) mantidas pelo **Project Nox**.
+Este repositório concentra os pedidos da comunidade para extensões de mangá (Mihon e aplicativos compatíveis), anime (Aniyomi e aplicativos compatíveis) e novel (LNReader e aplicativos compatíveis) mantidas pelo **Project Nox**.
 
-Aqui você registra novas solicitações (*Issues* no GitHub), relata falhas, informa mudanças de endereço de sites e sugere melhorias. Para **instalar** extensões prontas no aplicativo, utilize os catálogos oficiais de distribuição ([Extensões de Mangá](https://github.com/ProjectNox-org/manga-extensoes) e [Extensões de Anime](https://github.com/ProjectNox-org/anime-extensoes)) — não a Central de Pedidos.
+Aqui você registra novas solicitações (*Issues* no GitHub), relata falhas, informa mudanças de endereço de sites e sugere melhorias. Para **instalar** extensões prontas no aplicativo, utilize os catálogos oficiais de distribuição ([Extensões de Mangá](https://github.com/ProjectNox-org/manga-extensoes), [Extensões de Anime](https://github.com/ProjectNox-org/anime-extensoes) e [Extensões de Novel](https://github.com/ProjectNox-org/novel-extensoes)) — não a Central de Pedidos.
 
 ## O que você pode solicitar?
 
 As novas solicitações utilizam cinco formulários oficiais (não é possível abrir pedidos em branco):
 
-1. **Nova extensão** — Solicitar a inclusão de uma nova fonte de mangá ou anime.
+1. **Nova extensão** — Solicitar a inclusão de uma nova fonte de mangá, anime ou novel.
 2. **Problema na extensão** — Reportar erros em extensão existente (capítulos, imagens, vídeos, busca ou catálogo).
 3. **Mudança de domínio** — Informar quando o endereço web oficial de uma extensão mudou.
 4. **Fonte indisponível** — Comunicar que um site foi encerrado ou está permanentemente fora do ar.
@@ -66,6 +66,7 @@ Consulte a documentação técnica completa em [**docs/DUPLICATE_GUARD.md**](doc
 - [**Project Nox · Tracker**](https://projectnox-org.github.io/project-nox-tracker/) — Painel web para consultar solicitações e filtrar pedidos abertos e fechados.
 - [**Extensões de Mangá**](https://github.com/ProjectNox-org/manga-extensoes) · [Código-fonte](https://github.com/ProjectNox-org/manga-fonte-extensoes) — Catálogo oficial para Mihon e forks.
 - [**Extensões de Anime**](https://github.com/ProjectNox-org/anime-extensoes) · [Código-fonte](https://github.com/ProjectNox-org/anime-fonte-extensoes) — Catálogo oficial para Aniyomi e forks.
+- [**Extensões de Novel**](https://github.com/ProjectNox-org/novel-extensoes) · [Código-fonte](https://github.com/ProjectNox-org/novel-fonte-extensoes) — Catálogo oficial para LNReader e forks.
 
 ## Créditos e licenciamento
 

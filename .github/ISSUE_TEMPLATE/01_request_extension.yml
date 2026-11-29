@@ -1,5 +1,5 @@
 name: "🌐 Nova extensão"
-description: "Solicitar a inclusão de uma nova fonte de Mangá ou Anime no Project Nox."
+description: "Solicitar a inclusão de uma nova fonte de Mangá, Anime ou Novel no Project Nox."
 labels: ["Nova extensão"]
 body:
   - type: dropdown
@@ -9,6 +9,7 @@ body:
       options:
         - "Mangá"
         - "Anime"
+        - "Novel"
     validations:
       required: true
 

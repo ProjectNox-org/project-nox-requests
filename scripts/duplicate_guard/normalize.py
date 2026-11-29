@@ -350,11 +350,17 @@ def compare_source_urls(
     if url_a.functional_query != url_b.functional_query:
         return False, "query_divergence"
     if url_a.scope_path != url_b.scope_path:
+        default_landings = {
+            "Mangá": ("manga", ({"/", "/manga"}, {"/", "/mangas"})),
+            "Novel": ("novel", ({"/", "/novel"}, {"/", "/novels"})),
+        }
+        landing_rule = default_landings.get(ext_type_a or "")
         if (
             allow_default_type_landing
-            and ext_type_a == ext_type_b == "Mangá"
-            and {url_a.scope_path, url_b.scope_path} in ({"/", "/manga"}, {"/", "/mangas"})
-            and "manga" in url_a.host_stem
+            and landing_rule
+            and ext_type_a == ext_type_b
+            and {url_a.scope_path, url_b.scope_path} in landing_rule[1]
+            and landing_rule[0] in url_a.host_stem
         ):
             return True, None
         if url_a.scope_path.lower() == url_b.scope_path.lower():
@@ -681,20 +687,22 @@ _LANG_ALIASES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("pt", re.compile(r"\b(?:portugues(?:\s*\(?\s*brasil\s*\)?)?|pt-?br|pt)\b", re.I)),
     ("en", re.compile(r"\b(?:ingles(?:es)?|english|en-?us|en-?gb)\b", re.I)),
     ("es", re.compile(r"\b(?:espanhol|espanol|spanish|es-?la|es)\b", re.I)),
-    ("ru", re.compile(r"\b(?:russo|russian|ru)\b", re.I)),
-    ("ja", re.compile(r"\b(?:japones|japanese|jp|ja)\b", re.I)),
-    ("ko", re.compile(r"\b(?:coreano|korean|ko)\b", re.I)),
-    ("zh", re.compile(r"\b(?:chines|chinese|zh)\b", re.I)),
+    ("ru", re.compile(r"\b(?:russo|russian|русский|ru)\b", re.I)),
+    ("ja", re.compile(r"\b(?:japones|japanese|jp|ja)\b|日本語", re.I)),
+    ("ko", re.compile(r"\b(?:coreano|korean|ko)\b|한국어|조선말", re.I)),
+    ("zh", re.compile(r"\b(?:chines|chinese|zh)\b|中文|汉语|漢語", re.I)),
     ("fr", re.compile(r"\b(?:frances|french|fr)\b", re.I)),
     ("it", re.compile(r"\b(?:italiano|italian|it)\b", re.I)),
     ("de", re.compile(r"\b(?:alemao|german|de)\b", re.I)),
-    ("ar", re.compile(r"\b(?:arabe|arabic|ar)\b", re.I)),
-    ("th", re.compile(r"\b(?:tailandes|thai|th)\b", re.I)),
-    ("vi", re.compile(r"\b(?:vietnamita|vietnamese|vi)\b", re.I)),
+    ("ar", re.compile(r"\b(?:arabe|arabic|ar)\b|العربية", re.I)),
+    ("th", re.compile(r"\b(?:tailandes|thai|th)\b|ไทย", re.I)),
+    ("vi", re.compile(r"\b(?:vietnamita|vietnamese|tieng\s+viet|vi)\b", re.I)),
     ("id", re.compile(r"\b(?:indonesio|indonesian|bahasa\s+indonesia|id)\b", re.I)),
-    ("pl", re.compile(r"\b(?:polones|polish|pl)\b", re.I)),
-    ("tr", re.compile(r"\b(?:turco|turkish|tr)\b", re.I)),
+    ("pl", re.compile(r"\b(?:polones|polish|polski|pl)\b", re.I)),
+    ("tr", re.compile(r"\b(?:turco|turkish|turkce|tr)\b", re.I)),
     ("he", re.compile(r"\b(?:hebraico|hebrew|he|iw)\b", re.I)),
+    ("uk", re.compile(r"\b(?:ucraniano|ukrainian|українська|uk)\b", re.I)),
+    ("bn", re.compile(r"\b(?:bengali|bn)\b|বাংলা", re.I)),
 )
 
 _LANG_TOKEN_WORD_RE = (
@@ -711,7 +719,7 @@ _EXISTING_ONLY_LANG_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 _DESIRED_LANG_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(rf"\b(?:nao\s+(?:exibe|mostra|tem|possui|suporta|carrega|tras|traz)|sem|falta(?:ndo)?|suporte\s+(?:a|ao|para)?|adicionar(?:\s+suporte)?|incluir|acessar)\s+(?:o\s+|a\s+|os\s+|as\s+)?(?:conteudo|catalogo|legendas?|obras?|manga[s]?|anime[s]?|idioma)?\s*(?:em|para|de)?\s*({_LANG_TOKEN_WORD_RE})\b", re.I),
+    re.compile(rf"\b(?:nao\s+(?:exibe|mostra|tem|possui|suporta|carrega|tras|traz)|sem|falta(?:ndo)?|suporte\s+(?:a|ao|para)?|adicionar(?:\s+suporte)?|incluir|acessar)\s+(?:o\s+|a\s+|os\s+|as\s+)?(?:conteudo|catalogo|legendas?|obras?|manga[s]?|anime[s]?|novel[s]?|idioma)?\s*(?:em|para|de)?\s*({_LANG_TOKEN_WORD_RE})\b", re.I),
     re.compile(rf"\b(?:tambem|preciso|quero)\b[^.]{{0,35}}\b(?:em|para)\s+({_LANG_TOKEN_WORD_RE})\b", re.I),
 )
 
@@ -738,7 +746,7 @@ _FEATURE_TOPIC_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 _SYMPTOM_TOPIC_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("wrong_chapters", re.compile(r"\b(?:capitulos?\s+errados?|obra\s+errada|manga\s+errado|anime\s+errado|capitulos?\s+trocados?|conteudos?\s+trocados?|misturados?|de\s+outra\s+obra)\b", re.I)),
+    ("wrong_chapters", re.compile(r"\b(?:capitulos?\s+errados?|obra\s+errada|manga\s+errado|anime\s+errado|novel\s+errad[ao]|capitulos?\s+trocados?|conteudos?\s+trocados?|misturados?|de\s+outra\s+obra)\b", re.I)),
     ("chapter_order", re.compile(r"\b(?:fora\s+de\s+ordem|ordem\s+inversa|ordem\s+dos\s+capitulos|numeracao\s+errada|capitulos?\s+duplicados?)\b", re.I)),
     ("missing_content", re.compile(r"\b(?:nao\s+(?:esta|estao)\s+aparecendo\s+todos|faltando\s+(?:capitulos?|episodios?|paginas?|obras?)|nao\s+exibe\s+(?:o\s+)?conteudo|so\s+mostra\s+\d+|ausente[s]?)\b", re.I)),
     ("no_pages_or_empty", re.compile(r"\b(?:no\s+pages\s+found|nenhuma\s+pagina|sem\s+paginas|paginas?\s+nao\s+carregam?|paginas?\s+brancas?|imagens?\s+nao\s+carregam?|imagens?\s+quebradas?)\b", re.I)),
@@ -984,15 +992,15 @@ _NON_WORK_NAVIGATION_WORDS = frozenset({
 })
 
 _GLOBAL_WORK_SCOPE_RE = re.compile(
-    r"\b(?:todas?\s+as?\s+(?:obras?|mangas?|animes?|series?|historias?|titulos?)|"
-    r"todos?\s+os?\s+(?:mangas?|animes?|capitulos?|episodios?|titulos?)|"
-    r"qualquer\s+(?:obra|manga|anime|serie|titulo|historia|capitulo|episodio)|"
+    r"\b(?:todas?\s+as?\s+(?:obras?|mangas?|animes?|novels?|series?|historias?|titulos?)|"
+    r"todos?\s+os?\s+(?:mangas?|animes?|novels?|capitulos?|episodios?|titulos?)|"
+    r"qualquer\s+(?:obra|manga|anime|novel|serie|titulo|historia|capitulo|episodio)|"
     r"em\s+geral|no\s+catalogo\s+inteiro|na\s+extensao\s+toda)\b",
     re.IGNORECASE,
 )
 
 _UNNAMED_SPECIFIC_SCOPE_RE = re.compile(
-    r"\b(?:(?:um|uma|algum|alguma|determinad[oa]|cert[oa])\s+(?:obra|manga|anime|serie|titulo|historia|capitulo|episodio)\s+especific[oa]|"
+    r"\b(?:(?:um|uma|algum|alguma|determinad[oa]|cert[oa])\s+(?:obra|manga|anime|novel|serie|titulo|historia|capitulo|episodio)\s+especific[oa]|"
     r"(?:obras?|capitulos?|episodios?)\s+especific[oa]s?|"
     r"especific[oa]\s+(?:de\s+)?(?:uma|alguma)\s+obra)\b",
     re.IGNORECASE,
@@ -1075,7 +1083,7 @@ def extract_specific_work_hint(title_symptom: str, description: str, extension_n
             rf"([a-z0-9][a-z0-9\s'-]{{1,34}}?){stop_after}"
         ),
         re.compile(
-            r"\b(?:manga|anime|serie|obra)\s+([a-z0-9][a-z0-9-]{2,28}(?:\s+[a-z0-9-]{2,18}){0,2})\s+"
+            r"\b(?:manga|anime|novel|serie|obra)\s+([a-z0-9][a-z0-9-]{2,28}(?:\s+[a-z0-9-]{2,18}){0,2})\s+"
             r"(?:capitulos?\s+errados?|nao\s+carrega|trocad[oa])"
         ),
     )

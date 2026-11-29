@@ -9,6 +9,7 @@ body:
       options:
         - "Mangá"
         - "Anime"
+        - "Novel"
     validations:
       required: true
 

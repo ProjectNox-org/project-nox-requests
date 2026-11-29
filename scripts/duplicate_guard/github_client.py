@@ -247,13 +247,18 @@ class GitHubClient:
             raise
 
     def fetch_catalog_json(self, repo_slug: str, path: str = "index.min.json") -> list[dict[str, Any]]:
-        """Fetch and decode index.min.json from an official Project Nox catalog repository."""
-        allowed_repos = {"ProjectNox-org/manga-extensoes", "ProjectNox-org/anime-extensoes"}
+        """Fetch and decode catalog JSON from an official Project Nox catalog repository."""
+        allowed_repos = {
+            "ProjectNox-org/manga-extensoes",
+            "ProjectNox-org/anime-extensoes",
+            "ProjectNox-org/novel-extensoes",
+        }
         if repo_slug not in allowed_repos:
             raise ValueError(f"Unsupported catalog repository: {repo_slug}")
         import base64
 
-        _, _, data = self._request("GET", f"{API_BASE}/repos/{repo_slug}/contents/{path}")
+        ref_query = "?ref=repo" if repo_slug == "ProjectNox-org/novel-extensoes" else ""
+        _, _, data = self._request("GET", f"{API_BASE}/repos/{repo_slug}/contents/{path}{ref_query}")
         if isinstance(data, list):
             return [item for item in data if isinstance(item, dict)]
         if isinstance(data, dict):
@@ -274,15 +279,16 @@ class GitHubClient:
         return []
 
     def list_catalog_extensions(self, *, strict: bool = False) -> dict[str, list[dict[str, Any]]]:
-        """Load published extension indexes from manga-extensoes and anime-extensoes safely."""
-        catalog: dict[str, list[dict[str, Any]]] = {"manga": [], "anime": []}
+        """Load published extension indexes from manga-extensoes, anime-extensoes, and novel-extensoes safely."""
+        catalog: dict[str, list[dict[str, Any]]] = {"manga": [], "anime": [], "novel": []}
         targets = (
-            ("manga", "ProjectNox-org/manga-extensoes"),
-            ("anime", "ProjectNox-org/anime-extensoes"),
+            ("manga", "ProjectNox-org/manga-extensoes", "index.min.json"),
+            ("anime", "ProjectNox-org/anime-extensoes", "index.min.json"),
+            ("novel", "ProjectNox-org/novel-extensoes", ".dist/plugins.min.json"),
         )
-        for key, slug in targets:
+        for key, slug, catalog_path in targets:
             try:
-                catalog[key] = self.fetch_catalog_json(slug, "index.min.json")
+                catalog[key] = self.fetch_catalog_json(slug, catalog_path)
             except RateLimitError:
                 raise
             except (GitHubApiError, PermissionDeniedError, ValueError, json.JSONDecodeError):

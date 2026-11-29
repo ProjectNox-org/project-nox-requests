@@ -69,7 +69,7 @@ def load_extension_catalog(
     *,
     ttl_seconds: int = 21600,
 ) -> ExtensionCatalog:
-    """Load official manga/anime extension catalogs with 6-hour incremental cache."""
+    """Load official manga/anime/novel extension catalogs with 6-hour incremental cache."""
     if client is None or not hasattr(client, "list_catalog_extensions"):
         return ExtensionCatalog()
     now_ts = datetime.now(tz=timezone.utc)
