@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -984,7 +986,10 @@ def test_t4_12_repeated_execution_strictly_idempotent_after_close():
 
 
 def test_t4_13_cli_reconcile_restores_v150_cache_with_zero_api_reprocessing(tmp_path, capsys):
-    i1, i2 = _dup_pair(520)
+    recent_ts = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    i1_raw, i2_raw = _dup_pair(520)
+    i1 = replace(i1_raw, created_at=recent_ts, updated_at=recent_ts)
+    i2 = replace(i2_raw, created_at=recent_ts, updated_at=recent_ts)
     api = InMemoryGitHubApi([i1, i2])
     cache_file = tmp_path / "state.json"
 
