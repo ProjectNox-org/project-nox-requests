@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -1134,8 +1135,9 @@ def test_c6_04_enhancement_distinguishes_login_vs_registration():
 
 
 def test_c6_05_cli_reconcile_restores_v160_cache_with_zero_reprocessing(tmp_path, capsys):
-    i1 = _ne(607, "Sushi Manga", "https://sushimanga.com/webtoons")
-    i2 = _ne(608, "Sushi Manga", "https://sushimanga.com/webtoons", created_at="2026-11-02T10:00:00Z")
+    recent_ts = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    i1 = _ne(607, "Sushi Manga", "https://sushimanga.com/webtoons", created_at=recent_ts)
+    i2 = _ne(608, "Sushi Manga", "https://sushimanga.com/webtoons", created_at=recent_ts)
     api = InMemoryGitHubApi([i1, i2])
     cache_file = tmp_path / "state_160.json"
 
