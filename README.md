@@ -8,14 +8,6 @@
   Canal oficial para solicitar novas extensões, relatar problemas e acompanhar melhorias de mangá, anime e novel no <strong>Project Nox</strong>.
 </p>
 
-<p align="center">
-  <a href="https://livepix.gg/projectnox" target="_blank" rel="noopener noreferrer">
-    <img src="https://img.shields.io/badge/%E2%99%A1%20Apoiar%20o%20Project%20Nox-6D28D9?style=for-the-badge" alt="♡ Apoiar o Project Nox">
-  </a>
-  <br>
-  <sub>O Project Nox é mantido com o apoio da comunidade. Sua contribuição ajuda a custear nossa infraestrutura, apoiar a equipe e os colaboradores, e manter todo o ecossistema ativo, gratuito e sem anúncios.</sub>
-</p>
-
 > [!TIP]
 
 ## Sobre a Central
@@ -44,7 +36,6 @@ Para abrir uma nova solicitação ou votar em pedidos já registrados, é necess
 4. **Preencha os detalhes:** informe o nome da extensão ou fonte, links públicos e passos claros para reproduzir o comportamento. Após o envio, automações padronizam o título e aplicam as etiquetas iniciais da solicitação.
 
 ## Acompanhar solicitações
-
 
 O painel utiliza atualização periódica no repositório combinada a consultas complementares ao GitHub quando a aba está aberta — por isso, alterações ou votos recentes podem levar algum tempo para aparecer no Tracker.
 
