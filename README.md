@@ -17,7 +17,6 @@
 </p>
 
 > [!TIP]
-> **[Abrir nova solicitação](https://github.com/ProjectNox-org/project-nox-requests/issues/new/choose)** · **[Consultar pedidos no GitHub](https://github.com/ProjectNox-org/project-nox-requests/issues)** · **[Acompanhar no Tracker](https://projectnox-org.github.io/project-nox-tracker/)**
 
 ## Sobre a Central
 
@@ -43,11 +42,9 @@ Para abrir uma nova solicitação ou votar em pedidos já registrados, é necess
 2. **Vote se já existir:** em vez de duplicar o pedido, abra a discussão correspondente e adicione a reação positiva (`👍`). O volume de votos ajuda os mantenedores a conhecer o interesse da comunidade, mas **não garante prioridade nem implementação**.
 3. **Escolha o formulário adequado:** se não houver registro anterior, acesse o [seletor de formulários](https://github.com/ProjectNox-org/project-nox-requests/issues/new/choose) e selecione uma das cinco categorias.
 4. **Preencha os detalhes:** informe o nome da extensão ou fonte, links públicos e passos claros para reproduzir o comportamento. Após o envio, automações padronizam o título e aplicam as etiquetas iniciais da solicitação.
-5. **Acompanhe a evolução:** acompanhe respostas na própria solicitação no GitHub ou pelo [Tracker](https://projectnox-org.github.io/project-nox-tracker/).
 
 ## Acompanhar solicitações
 
-O [**Project Nox · Tracker**](https://projectnox-org.github.io/project-nox-tracker/) organiza os pedidos deste repositório em uma interface amigável com busca e filtros por tipo, categoria e situação (`Abertas` e `Fechadas`).
 
 O painel utiliza atualização periódica no repositório combinada a consultas complementares ao GitHub quando a aba está aberta — por isso, alterações ou votos recentes podem levar algum tempo para aparecer no Tracker.
 
@@ -70,8 +67,6 @@ Consulte a documentação técnica completa em [**docs/DUPLICATE_GUARD.md**](doc
 
 ## Projetos relacionados
 
-- [**Central Oficial do Project Nox**](https://projectnox-org.github.io/) — Portal institucional com todos os projetos ativos e avisos da iniciativa.
-- [**Project Nox · Tracker**](https://projectnox-org.github.io/project-nox-tracker/) — Painel web para consultar solicitações e filtrar pedidos abertos e fechados.
 - [**Extensões de Mangá**](https://github.com/ProjectNox-org/manga-extensoes) · [Código-fonte](https://github.com/ProjectNox-org/manga-fonte-extensoes) — Catálogo oficial para Mihon e forks.
 - [**Extensões de Anime**](https://github.com/ProjectNox-org/anime-extensoes) · [Código-fonte](https://github.com/ProjectNox-org/anime-fonte-extensoes) — Catálogo oficial para Aniyomi e forks.
 - [**Extensões de Novel**](https://github.com/ProjectNox-org/novel-extensoes) · [Código-fonte](https://github.com/ProjectNox-org/novel-fonte-extensoes) — Catálogo oficial para LNReader e forks.
