@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -1108,11 +1109,11 @@ def test_d07_enhancement_requires_rich_non_extension_tokens_and_topics():
 
 def test_d08_workflows_upgraded_to_node24_compatible_releases():
     wf_files = {
-        "duplicate-guard.yml": {"actions/checkout@v7", "actions/setup-python@v7", "actions/cache@v6"},
-        "ci-tests.yml": {"actions/checkout@v7", "actions/setup-python@v7"},
-        "label-issues.yml": {"actions/github-script@v9"},
-        "close-issue.yml": {"actions/github-script@v9"},
-        "issue-closed-guard.yml": {"actions/github-script@v9"},
+        "duplicate-guard.yml": (("actions/checkout", 7), ("actions/setup-python", 7), ("actions/cache", 6)),
+        "ci-tests.yml": (("actions/checkout", 7), ("actions/setup-python", 7)),
+        "label-issues.yml": (("actions/github-script", 9),),
+        "close-issue.yml": (("actions/github-script", 9),),
+        "issue-closed-guard.yml": (("actions/github-script", 9),),
     }
     legacy_refs = ("actions/checkout@v4", "actions/setup-python@v5", "actions/cache@v4", "actions/github-script@v8")
     for fname, expected_refs in wf_files.items():
@@ -1120,8 +1121,10 @@ def test_d08_workflows_upgraded_to_node24_compatible_releases():
         yaml.safe_load(text)
         for leg in legacy_refs:
             assert leg not in text, f"{fname} still references legacy {leg}"
-        for req in expected_refs:
-            assert req in text, f"{fname} missing {req}"
+        for action, major in expected_refs:
+            tag_ref = f"{action}@v{major}"
+            sha_pat = re.compile(rf"{re.escape(action)}@[0-9a-f]{{40}}\s*#\s*v{major}(?:\.\d+)*\b")
+            assert tag_ref in text or sha_pat.search(text), f"{fname} missing {tag_ref} (tag or SHA-pinned)"
 
 
 def test_d09_real_snapshot_open_issues_zero_false_positives():
