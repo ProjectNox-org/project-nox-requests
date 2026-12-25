@@ -69,16 +69,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Baixar repositório
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configurar Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Restaurar cache incremental do Duplicate Guard
         if: github.event_name != 'issues'
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/nox-duplicate-guard
           key: nox-duplicate-guard-${{ github.repository_id }}-v1-${{ github.run_id }}-${{ github.run_attempt }}
